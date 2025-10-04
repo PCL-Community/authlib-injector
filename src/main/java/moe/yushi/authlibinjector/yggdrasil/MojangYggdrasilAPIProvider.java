@@ -20,6 +20,9 @@ import static moe.yushi.authlibinjector.util.UUIDUtils.toUnsignedUUID;
 
 import java.util.UUID;
 
+/**
+ * 指向 Mojang 官方 Yggdrasil 服务的 APIProvider 实现。
+ */
 public class MojangYggdrasilAPIProvider implements YggdrasilAPIProvider {
 
 	@Override

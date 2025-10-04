@@ -20,6 +20,11 @@ import static moe.yushi.authlibinjector.util.UUIDUtils.toUnsignedUUID;
 import java.util.UUID;
 import moe.yushi.authlibinjector.APIMetadata;
 
+/**
+ * 指向自定义 Yggdrasil 兼容服务的 APIProvider 实现。
+ * <p>
+ * 端点基于 APIMetadata 中的 apiRoot 构建。
+ */
 public class CustomYggdrasilAPIProvider implements YggdrasilAPIProvider {
 
 	private String apiRoot;

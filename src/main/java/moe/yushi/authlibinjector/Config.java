@@ -29,6 +29,11 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 全局配置入口，读取并暴露通过 -D 系统属性传入的选项。
+ * <p>
+ * 技术名词保持英文（debug、proxy、namespace、HTTP、port 等）。
+ */
 public final class Config {
 
 	/*
@@ -43,13 +48,23 @@ public final class Config {
 
 	private Config() {}
 
+	/**
+	 * 功能开关选项：默认/启用/禁用。
+	 */
 	public static enum FeatureOption {
 		DEFAULT, ENABLED, DISABLED;
+		/**
+		 * 根据默认值计算实际是否启用。
+		 *
+		 * @param defaultValue 当为 DEFAULT 时使用的默认开关
+		 * @return 最终是否启用
+		 */
 		public boolean isEnabled(boolean defaultValue) {
 			return this == DEFAULT ? defaultValue : this == ENABLED;
 		}
 	}
 
+	/** 是否开启 verbose 日志（更详细的日志输出）。 */
 	public static boolean verboseLogging;
 	public static boolean authlibLogging;
 	public static boolean printUntransformedClass;

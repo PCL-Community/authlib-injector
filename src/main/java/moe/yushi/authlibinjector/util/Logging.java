@@ -32,6 +32,13 @@ import java.time.Instant;
 import java.util.regex.Pattern;
 import moe.yushi.authlibinjector.Config;
 
+/**
+ * 轻量日志记录工具。
+ * <p>
+ * - 默认输出到 System.err；
+ * - 可选写入当前工作目录下的文件 authlib-injector.log（可通过 -Dauthlibinjector.noLogFile 禁用）；
+ * - 支持按 Level 过滤 DEBUG 日志（由 Config.verboseLogging 控制）。
+ */
 public final class Logging {
 	private Logging() {}
 
@@ -64,14 +71,33 @@ public final class Logging {
 		}
 	}
 
+	/**
+	 * 日志级别。
+	 */
 	public static enum Level {
-		DEBUG, INFO, WARNING, ERROR;
+		/** 调试信息，默认仅在启用 verboseLogging 时输出。 */ DEBUG,
+		/** 一般信息。 */ INFO,
+		/** 警告信息。 */ WARNING,
+		/** 错误信息。 */ ERROR;
 	}
 
+	/**
+	 * 记录一条日志。
+	 *
+	 * @param level 日志级别
+	 * @param message 内容
+	 */
 	public static void log(Level level, String message) {
 		log(level, message, null);
 	}
 
+	/**
+	 * 记录一条日志并附带异常堆栈。
+	 *
+	 * @param level 日志级别
+	 * @param message 内容
+	 * @param e 异常（可为 null）
+	 */
 	public static void log(Level level, String message, Throwable e) {
 		if (level == Level.DEBUG && !Config.verboseLogging) {
 			return;

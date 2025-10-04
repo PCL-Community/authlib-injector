@@ -18,7 +18,23 @@ package moe.yushi.authlibinjector.yggdrasil;
 
 import java.util.UUID;
 
+/**
+ * Yggdrasil API 提供者，给出与 Yggdrasil 兼容服务交互所需的各个 endpoint。
+ * <p>
+ * 自定义实现可将请求指向第三方 authentication 服务器。
+ */
 public interface YggdrasilAPIProvider {
+	/**
+	 * 返回按名称批量查询 UUID 的 API endpoint。
+	 *
+	 * @return 完整 URL 字符串
+	 */
 	String queryUUIDsByNames();
+	/**
+	 * 返回查询指定 UUID 对应 GameProfile 的 API endpoint。
+	 *
+	 * @param uuid 目标 UUID
+	 * @return 完整 URL 字符串
+	 */
 	String queryProfile(UUID uuid);
 }

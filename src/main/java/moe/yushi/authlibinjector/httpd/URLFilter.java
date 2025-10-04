@@ -23,19 +23,31 @@ import moe.yushi.authlibinjector.internal.fi.iki.elonen.IHTTPSession;
 import moe.yushi.authlibinjector.internal.fi.iki.elonen.Response;
 
 /**
- * A URLFilter filters the URLs in the bytecode, and intercepts those it is interested in.
+ * URL 过滤器，负责在字节码层面筛选并拦截需要处理的请求。
+ * <p>
+ * 当过滤器声明可处理某个域名后，发往该域名的请求会优先由过滤器处理；若最终未处理，将回退到反向代理原始 URL。
  */
 public interface URLFilter {
 
 	/**
-	 * Returns true if the filter MAY be interested in the given domain.
+	 * 判断过滤器是否“可能”对指定域名感兴趣。
+	 * <p>
+	 * 若返回 true，该域名的请求会被优先拦截，并在收到请求时调用 {@link #handle(String, String, IHTTPSession)}。
+	 * 若 {@code handle()} 最终返回 Optional.empty()，请求将被反向代理到原始 URL。
 	 *
-	 * If this method returns true, the domain will be intercepted.
-	 * And when a request is sent to this domain, handle() will be invoked.
-	 * If it turns out that the filter doesn't really want to intercept the URL (handle() returns empty),
-	 * the request will be reverse-proxied to the original URL, as if nothing has happened.
+	 * @param domain 目标域名（不含协议）
+	 * @return 可能处理则返回 true，否则返回 false
 	 */
 	boolean canHandle(String domain);
-
+	
+	/**
+	 * 处理被拦截的请求。
+	 *
+	 * @param domain 原始 URL 的域名（不含协议）
+	 * @param path 原始 URL 的路径（以 / 开头）
+	 * @param session HTTP 请求会话（NanoHTTPD IHTTPSession）
+	 * @return 若处理则返回 Response；若不处理则返回 Optional.empty()
+	 * @throws IOException 处理过程中发生 I/O 错误
+	 */
 	Optional<Response> handle(String domain, String path, IHTTPSession session) throws IOException;
 }

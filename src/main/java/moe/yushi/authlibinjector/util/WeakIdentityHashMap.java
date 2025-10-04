@@ -47,19 +47,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Implements a combination of WeakHashMap and IdentityHashMap.
- * Useful for caches that need to key off of a == comparison
- * instead of a .equals.
- *
- * <b>
- * This class is not a general-purpose Map implementation! While
- * this class implements the Map interface, it intentionally violates
- * Map's general contract, which mandates the use of the equals method
- * when comparing objects. This class is designed for use only in the
- * rare cases wherein reference-equality semantics are required.
- *
- * Note that this implementation is not synchronized.
- * </b>
+ * 基于弱引用（WeakReference）与引用相等（identity equality）语义的 Map 实现。
+ * <p>
+ * 行为等同于 WeakHashMap + IdentityHashMap 的组合：
+ * - Key 使用引用相等（==）比较，而非 equals()；
+ * - Key 仅以弱引用方式持有，被 GC 回收后会自动从 Map 中移除；
+ * - 适用于以对象身份作为 Key 的缓存等场景。
+ * <p>
+ * 注意事项：
+ * - 这不是通用 Map 实现（不遵循 equals 语义），仅在确需 reference-equality 的少数场景使用；
+ * - 非线程安全，如需并发访问请自行加锁或外部包装。
  */
 @SuppressWarnings("unchecked")
 public class WeakIdentityHashMap<K, V> implements Map<K, V> {

@@ -74,6 +74,12 @@ import moe.yushi.authlibinjector.yggdrasil.CustomYggdrasilAPIProvider;
 import moe.yushi.authlibinjector.yggdrasil.MojangYggdrasilAPIProvider;
 import moe.yushi.authlibinjector.yggdrasil.YggdrasilClient;
 
+/**
+ * authlib-injector 的核心入口类。
+ * <p>
+ * 负责基于 Java Instrumentation 完成类转换（Class Transformer）和 Yggdrasil API 重定向的初始化，
+ * 并提供在运行时对已加载类进行 retransform 的能力。
+ */
 public final class AuthlibInjector {
 	private AuthlibInjector() {}
 
@@ -82,6 +88,13 @@ public final class AuthlibInjector {
 	private static boolean retransformSupported;
 	private static ClassTransformer classTransformer;
 
+	/**
+	 * 初始化 authlib-injector 并注册 ClassTransformer。
+	 *
+	 * @param instrumentation Java Instrumentation 实例
+	 * @param apiUrl authentication API 的根 URL（可省略协议将自动补全为 https）
+	 * @throws InitializationException 当初始化失败（配置错误、网络异常、JSON 解析错误等）
+	 */
 	public static synchronized void bootstrap(Instrumentation instrumentation, String apiUrl) throws InitializationException {
 		if (booted) {
 			log(INFO, "Already started, skipping");
@@ -304,6 +317,11 @@ public final class AuthlibInjector {
 		return transformer;
 	}
 
+	/**
+	 * 触发对指定类进行 retransform（需要 JVM 支持 Retransform Classes）。
+	 *
+	 * @param classNames 需要 retransform 的类的全限定名（FQN）
+	 */
 	public static void retransformClasses(String... classNames) {
 		if (!retransformSupported) {
 			return;
@@ -323,6 +341,9 @@ public final class AuthlibInjector {
 		}
 	}
 
+	/**
+	 * 尝试对 JVM 中所有已加载的类执行 retransform（仅在支持时生效）。
+	 */
 	public static void retransformAllClasses() {
 		if (!retransformSupported) {
 			return;
@@ -359,6 +380,11 @@ public final class AuthlibInjector {
 		return true;
 	}
 
+	/**
+	 * 获取当前注册的 ClassTransformer 实例。
+	 *
+	 * @return ClassTransformer，若尚未初始化则可能为 null
+	 */
 	public static ClassTransformer getClassTransformer() {
 		return classTransformer;
 	}

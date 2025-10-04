@@ -41,20 +41,43 @@ import moe.yushi.authlibinjector.internal.org.json.simple.JSONArray;
 import moe.yushi.authlibinjector.internal.org.json.simple.JSONObject;
 import moe.yushi.authlibinjector.yggdrasil.GameProfile.PropertyValue;
 
+/**
+ * Yggdrasil 客户端，封装与 Yggdrasil 兼容服务交互的常见请求。
+ * <p>
+ * 提供按名称查询 UUID、按 UUID 查询 GameProfile 等能力，可选经由 Proxy 访问。
+ */
 public class YggdrasilClient {
 
 	private YggdrasilAPIProvider apiProvider;
 	private Proxy proxy;
 
+	/**
+	 * 使用默认网络环境创建客户端。
+	 *
+	 * @param apiProvider Yggdrasil API 提供者
+	 */
 	public YggdrasilClient(YggdrasilAPIProvider apiProvider) {
 		this(apiProvider, null);
 	}
 
+	/**
+	 * 使用指定 Proxy 创建客户端。
+	 *
+	 * @param apiProvider Yggdrasil API 提供者
+	 * @param proxy 网络代理，可为 null 表示直连
+	 */
 	public YggdrasilClient(YggdrasilAPIProvider apiProvider, Proxy proxy) {
 		this.apiProvider = apiProvider;
 		this.proxy = proxy;
 	}
 
+	/**
+	 * 批量按名称查询 UUID。
+	 *
+	 * @param names 玩家名称集合
+	 * @return 名称到 UUID 的映射，按响应顺序保留
+	 * @throws UncheckedIOException 网络或解析异常
+	 */
 	public Map<String, UUID> queryUUIDs(Set<String> names) throws UncheckedIOException {
 		String responseText;
 		try {
@@ -76,10 +99,25 @@ public class YggdrasilClient {
 		return result;
 	}
 
+	/**
+	 * 查询单个名称对应的 UUID。
+	 *
+	 * @param name 玩家名称
+	 * @return 若存在则为 UUID，否则 Optional.empty()
+	 * @throws UncheckedIOException 网络或解析异常
+	 */
 	public Optional<UUID> queryUUID(String name) throws UncheckedIOException {
 		return Optional.ofNullable(queryUUIDs(singleton(name)).get(name));
 	}
 
+	/**
+	 * 查询指定 UUID 的 GameProfile。
+	 *
+	 * @param uuid 目标 UUID
+	 * @param withSignature 是否请求带有签名的属性（unsigned=false）
+	 * @return 若存在则返回 GameProfile，否则 Optional.empty()
+	 * @throws UncheckedIOException 网络或解析异常
+	 */
 	public Optional<GameProfile> queryProfile(UUID uuid, boolean withSignature) throws UncheckedIOException {
 		String url = apiProvider.queryProfile(uuid);
 		if (withSignature) {

@@ -16,11 +16,22 @@
  */
 package moe.yushi.authlibinjector;
 
+/**
+ * 初始化阶段发生的已知异常。
+ * <p>
+ * 用于在 bootstrap/agent 初始化流程中指示配置错误、网络异常、参数非法等可预期错误。
+ */
 public class InitializationException extends RuntimeException {
 
+	/** 创建一个无附加信息的初始化异常。 */
 	public InitializationException() {
 	}
 
+	/**
+	 * 使用底层原因创建异常。
+	 *
+	 * @param cause 根因异常
+	 */
 	public InitializationException(Throwable cause) {
 		super(cause);
 	}

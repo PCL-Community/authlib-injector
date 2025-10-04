@@ -24,10 +24,19 @@ import java.util.UUID;
 import moe.yushi.authlibinjector.internal.org.json.simple.JSONArray;
 import moe.yushi.authlibinjector.internal.org.json.simple.JSONObject;
 
+/**
+ * 构造与 Yggdrasil 兼容的 JSON 响应的辅助类。
+ */
 public final class YggdrasilResponseBuilder {
 	private YggdrasilResponseBuilder() {
 	}
 
+	/**
+	 * 构建批量查询 UUID 的响应 JSON 字符串。
+	 *
+	 * @param result 名称到 UUID 的映射
+	 * @return JSON 字符串
+	 */
 	public static String queryUUIDs(Map<String, UUID> result) {
 		JSONArray response = new JSONArray();
 		result.forEach((name, uuid) -> {
@@ -39,6 +48,13 @@ public final class YggdrasilResponseBuilder {
 		return response.toJSONString();
 	}
 
+	/**
+	 * 构建查询 GameProfile 的响应 JSON 字符串。
+	 *
+	 * @param profile GameProfile 数据
+	 * @param withSignature 是否包含属性签名
+	 * @return JSON 字符串
+	 */
 	public static String queryProfile(GameProfile profile, boolean withSignature) {
 		JSONObject response = new JSONObject();
 		response.put("id", toUnsignedUUID(profile.id));

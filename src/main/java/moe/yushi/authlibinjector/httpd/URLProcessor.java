@@ -44,6 +44,10 @@ import moe.yushi.authlibinjector.internal.fi.iki.elonen.NanoHTTPD;
 import moe.yushi.authlibinjector.internal.fi.iki.elonen.Response;
 import moe.yushi.authlibinjector.internal.fi.iki.elonen.Status;
 
+/**
+ * URL 处理器，负责将字节码中提取到的 URL 转换为本地可拦截的形式，
+ * 并在本地 HTTP 服务中分发给各个 URLFilter 或执行反向代理。
+ */
 public class URLProcessor {
 
 	private static final Pattern URL_REGEX = Pattern.compile("^(?<protocol>https?):\\/\\/(?<domain>[^\\/]+)(?<path>\\/?.*)$");
@@ -52,20 +56,26 @@ public class URLProcessor {
 	private List<URLFilter> filters;
 	private URLRedirector redirector;
 
+	/**
+	 * 创建 URLProcessor。
+	 *
+	 * @param filters URL 过滤器链
+	 * @param redirector URL 重定向器
+	 */
 	public URLProcessor(List<URLFilter> filters, URLRedirector redirector) {
 		this.filters = filters;
 		this.redirector = redirector;
 	}
 
 	/**
-	 * Transforms the input URL(which is grabbed from the bytecode).
+	 * 将字节码中提取的 URL 进行转换。
+	 * <p>
+	 * 若有任一 URLFilter 对该 URL 感兴趣，则会把 URL 改写为指向本地 HTTP 服务的形式，
+	 * 以便后续在本地进行拦截与处理；否则交给 URLRedirector 决定是否改写指向自定义的
+	 * authentication 服务器。若无需改写则返回 Optional.empty()。
 	 *
-	 * If any filter is interested in the URL, the URL will be redirected to the local HTTP server.
-	 * Otherwise, the URLRedirector will be invoked to determine whether the URL should be modified
-	 * and pointed to the customized authentication server.
-	 * If none of above happens, empty is returned.
-	 *
-	 * @return the transformed URL, or empty if it doesn't need to be transformed
+	 * @param inputUrl 原始 URL 字符串
+	 * @return 转换后的 URL；若无需转换则返回 Optional.empty()
 	 */
 	public Optional<String> transformURL(String inputUrl) {
 		if (!inputUrl.startsWith("http")) {

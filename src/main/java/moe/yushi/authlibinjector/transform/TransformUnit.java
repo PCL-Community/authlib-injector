@@ -19,6 +19,11 @@ package moe.yushi.authlibinjector.transform;
 import java.util.Optional;
 import org.objectweb.asm.ClassVisitor;
 
+/**
+ * 一个可应用于 ASM ClassVisitor 链的“转换单元”。
+ * <p>
+ * 用于在类加载时对目标类进行字节码修改。实现应为幂等、可串联。
+ */
 public interface TransformUnit {
 
 	Optional<ClassVisitor> transform(ClassLoader classLoader, String className, ClassVisitor writer, TransformContext context);

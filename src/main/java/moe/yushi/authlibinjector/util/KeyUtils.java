@@ -25,8 +25,20 @@ import java.security.PublicKey;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 
+/**
+ * 公钥（PublicKey）相关工具。
+ * <p>
+ * 提供 PEM/X509 格式解析与签名公钥解析（RSA）。异常统一封装为 UncheckedIOException。
+ */
 public final class KeyUtils {
 
+	/**
+	 * 解码 PEM 格式的 PublicKey 文本为 DER 编码字节数组。
+	 *
+	 * @param pem PEM 文本，包含 -----BEGIN/END PUBLIC KEY----- 包围
+	 * @return X509 编码（DER）的公钥字节
+	 * @throws IllegalArgumentException 当格式不正确
+	 */
 	public static byte[] decodePEMPublicKey(String pem) throws IllegalArgumentException {
 		pem = removeNewLines(pem);
 		final String header = "-----BEGIN PUBLIC KEY-----";
@@ -39,10 +51,24 @@ public final class KeyUtils {
 		}
 	}
 
+	/**
+	 * 解析 X509（DER）编码的公钥字节为 RSA PublicKey。
+	 *
+	 * @param encodedKey X509-encoded 公钥字节
+	 * @return PublicKey 实例
+	 * @throws GeneralSecurityException 当解析失败
+	 */
 	public static PublicKey parseX509PublicKey(byte[] encodedKey) throws GeneralSecurityException {
 		return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(encodedKey));
 	}
 
+	/**
+	 * 解析签名用 PublicKey（PEM 文本，RSA）。
+	 *
+	 * @param pem PEM 文本
+	 * @return PublicKey 实例
+	 * @throws UncheckedIOException 当格式不正确或算法错误时
+	 */
 	public static PublicKey parseSignaturePublicKey(String pem) throws UncheckedIOException {
 		try {
 			return parseX509PublicKey(decodePEMPublicKey(pem));

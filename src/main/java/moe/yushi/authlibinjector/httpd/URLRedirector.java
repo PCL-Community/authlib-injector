@@ -19,9 +19,17 @@ package moe.yushi.authlibinjector.httpd;
 import java.util.Optional;
 
 /**
- * A URLRedirector modifies the URLs found in the bytecode,
- * and points them to the customized authentication server.
+ * URL 重定向器，用于修改字节码中出现的 URL，使其指向自定义的 authentication 服务器。
+ * <p>
+ * 实现应为给定的域名与路径返回新的相对路径或完整 URL；若不匹配则返回 Optional.empty()。
  */
 public interface URLRedirector {
+	/**
+	 * 根据给定域名与路径决定是否进行 URL 重定向。
+	 *
+	 * @param domain 原始 URL 的域名（不含协议）
+	 * @param path 原始 URL 的路径（以 / 开头）
+	 * @return 新的相对路径或完整 URL；若不处理则返回 Optional.empty()
+	 */
 	Optional<String> redirect(String domain, String path);
 }
